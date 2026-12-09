@@ -271,6 +271,12 @@ for (const q of Q) {
   let p = q.blocks.find(b => b.t === 'p' && b.x.length >= 45 && !/^способы:/i.test(b.x) && !/^\d\s/.test(b.x));
   const li = q.blocks.filter(b => b.t === 'ul' || b.t === 'ol');
   if (!p && li.length >= 2) p = {x: li.map(b => b.x.replace(/[;.,]$/, '')).join('; ')};
+  else if (p && /:$/.test(p.x)) {
+    // a lead-in like "...имеет ряд особенностей:" says nothing alone, so add the list items that follow it
+    const at = q.blocks.indexOf(p), items = [];
+    for (const b of q.blocks.slice(at + 1)) { if (b.t !== 'ul' && b.t !== 'ol') break; items.push(b.x.replace(/[;.,]$/, '')); }
+    if (items.length) p = {x: p.x + ' ' + items.join('; ')};
+  }
   if (p) { q.key = shorten(p.x.replace(/«[^»]{2,30}»/g, '«…»'), 150); q.keyN = norm(p.x).slice(0, 60); }
   q.pics = q.blocks.filter(b => b.t === 'img');
   q.own = q.pics.filter(b => !b.shared);
